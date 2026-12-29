@@ -13,15 +13,16 @@ import socket
 import sys
 
 
-BUFFER_SIZE = 128
 ADDRESS = "127.0.0.1"
 PORT = 8500
+ENCODING = 'utf-8'
+BUFFER_SIZE = 8
 
 def udp_server():
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp_server:
         udp_server.bind((ADDRESS, PORT))
         data = udp_server.recv(BUFFER_SIZE)
-        print(data.decode('utf-8'))
+        print(data.decode(ENCODING))
         input('check')
 
 
@@ -41,11 +42,11 @@ def tcp_server():
         with new_socket:
             message = b''
             while True:
-                batch = new_socket.recv(16)
+                batch = new_socket.recv(BUFFER_SIZE)
                 if b'' == batch:
                     break
                 message += batch
-            print(message.decode('utf-8'))
+            print(message.decode(ENCODING))
             input('check')
 
 
@@ -53,7 +54,7 @@ def tcp_client():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as tcp_client:
         tcp_client.connect((ADDRESS, PORT))
         message_str = input("Give me a message:")
-        message = message_str.encode('utf-8')
+        message = message_str.encode(ENCODING)
         tcp_client.sendall(message)
         input('check')
         

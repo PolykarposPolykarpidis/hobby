@@ -14,16 +14,16 @@ import os
 ADDRESS = "127.0.0.1"
 PORT = 8500
 ENCODING = 'utf-8'
-
+BUFFER_SIZE = 8
 
 
 def server():
+    print(f"Server getpid = {os.getpid()}")
     connections = []
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as main_socket:
         main_socket.bind((ADDRESS,PORT))
         main_socket.listen()
         main_socket.setblocking(False)
-        print(f"getpid = {os.getpid()}")
         while True:
             try:
                 secondary_socket_connection, address = main_socket.accept()
@@ -31,11 +31,15 @@ def server():
                 connections.append({"conn": secondary_socket_connection, "addr" : address, "message" : b''})
             except BlockingIOError:
                 pass
+            except Exception:
+                main_socket.close()
             for pos,a_conn in enumerate(connections):
                 try:
-                    batch = a_conn['conn'].recv(8)
+                    batch = a_conn['conn'].recv(BUFFER_SIZE)
                 except BlockingIOError:
                     continue 
+                except Exception:
+                    main_socket.close()            
                 if batch == b'':
                     print(connections[pos]['message'].decode(ENCODING))
                     connections[pos]["conn"].close()
@@ -46,10 +50,12 @@ def server():
             
 
 def client():
+    print(f"Client getpid = {os.getpid()}")
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
         client_socket.connect((ADDRESS,PORT))
+        message = input("Give a message: ")
         time.sleep(10)
-        client_socket.sendall(b'this is my text that I sent it from a client socket.')
+        client_socket.sendall(message.encode(ENCODING))
 
 
 
